@@ -30,7 +30,7 @@ This project simulates a real-world financial AI system used in fintech applicat
 
 ## 🧠 Tech Stack
 
-- Python 🐍
+- Python 
 - TensorFlow / Keras
 - Scikit-learn
 - Pandas & NumPy
@@ -43,7 +43,7 @@ This project simulates a real-world financial AI system used in fintech applicat
 
 ## 📁 Project Structure
 Stock-Sentinel/
-│
+
 ├── main.py              # Entry point of the application
 ├── model.py             # LSTM model definition, training & evaluation
 ├── sentiment.py         # News sentiment analysis module
