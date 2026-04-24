@@ -44,12 +44,12 @@ This project simulates a real-world financial AI system used in fintech applicat
 ## 📁 Project Structure
 Stock-Sentinel/
 │
-├── main.py # Entry point of the application
-├── model.py # LSTM model definition, training & evaluation
-├── sentiment.py # News sentiment analysis module
-├── utils.py # Data fetching, preprocessing & scaling
-├── requirements.txt # Project dependencies
-├── README.md # Project documentation
+├── main.py              # Entry point of the application
+├── model.py             # LSTM model definition, training & evaluation
+├── sentiment.py         # News sentiment analysis module
+├── utils.py             # Data fetching, preprocessing & scaling
+├── requirements.txt     # Project dependencies
+├── README.md            # Project documentation
 
 ---
 
