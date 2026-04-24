@@ -1,0 +1,25 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# TensorFlow / ML
+*.h5
+*.keras
+
+# Node / workspace (IMPORTANT)
+node_modules/
+lib/
+dist/
+build/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

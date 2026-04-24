@@ -1,0 +1,316 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Stock Price Predictor API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: stocks
+    description: Stock prediction operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /stocks/predict:
+    post:
+      operationId: predictStock
+      tags: [stocks]
+      summary: Predict stock price
+      description: Runs LSTM + sentiment hybrid prediction for a stock ticker
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PredictStockBody"
+      responses:
+        "200":
+          description: Prediction results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PredictionResult"
+  /stocks/sentiment:
+    get:
+      operationId: getSentiment
+      tags: [stocks]
+      summary: Get sentiment analysis
+      description: Returns sentiment scores for sample financial headlines
+      parameters:
+        - name: ticker
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Sentiment analysis results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentimentResult"
+  /stocks/history:
+    get:
+      operationId: getStockHistory
+      tags: [stocks]
+      summary: Get historical stock data
+      description: Returns historical price data for a ticker
+      parameters:
+        - name: ticker
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [1mo, 3mo, 6mo, 1y, 2y]
+            default: 1y
+      responses:
+        "200":
+          description: Historical stock data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockHistory"
+  /stocks/model-metrics:
+    get:
+      operationId: getModelMetrics
+      tags: [stocks]
+      summary: Get model evaluation metrics
+      description: Returns MSE, RMSE, R2 and training metrics for the LSTM model
+      parameters:
+        - name: ticker
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Model metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelMetrics"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    PredictStockBody:
+      type: object
+      properties:
+        ticker:
+          type: string
+          description: Stock ticker symbol (e.g. AAPL, TSLA)
+        period:
+          type: string
+          enum: [1mo, 3mo, 6mo, 1y, 2y]
+          default: 1y
+        useSentiment:
+          type: boolean
+          default: true
+      required:
+        - ticker
+    PredictionResult:
+      type: object
+      properties:
+        ticker:
+          type: string
+        lstmPredictions:
+          type: array
+          items:
+            type: number
+          description: Raw LSTM predicted prices
+        hybridPredictions:
+          type: array
+          items:
+            type: number
+          description: LSTM + sentiment adjusted prices
+        actualPrices:
+          type: array
+          items:
+            type: number
+        dates:
+          type: array
+          items:
+            type: string
+        sentimentScore:
+          type: number
+          description: Aggregate sentiment score (-1 to 1)
+        recommendation:
+          type: string
+          enum: [BUY, SELL, HOLD]
+        recommendationStrength:
+          type: number
+          description: Confidence of recommendation 0-100
+        currentPrice:
+          type: number
+        predictedNextPrice:
+          type: number
+        priceChange:
+          type: number
+        priceChangePct:
+          type: number
+      required:
+        - ticker
+        - lstmPredictions
+        - hybridPredictions
+        - actualPrices
+        - dates
+        - sentimentScore
+        - recommendation
+        - recommendationStrength
+        - currentPrice
+        - predictedNextPrice
+        - priceChange
+        - priceChangePct
+    SentimentResult:
+      type: object
+      properties:
+        ticker:
+          type: string
+        headlines:
+          type: array
+          items:
+            $ref: "#/components/schemas/HeadlineSentiment"
+        averageScore:
+          type: number
+        positiveCount:
+          type: integer
+        negativeCount:
+          type: integer
+        neutralCount:
+          type: integer
+      required:
+        - ticker
+        - headlines
+        - averageScore
+        - positiveCount
+        - negativeCount
+        - neutralCount
+    HeadlineSentiment:
+      type: object
+      properties:
+        headline:
+          type: string
+        score:
+          type: number
+        label:
+          type: string
+          enum: [POSITIVE, NEGATIVE, NEUTRAL]
+        polarity:
+          type: number
+        subjectivity:
+          type: number
+      required:
+        - headline
+        - score
+        - label
+        - polarity
+        - subjectivity
+    StockHistory:
+      type: object
+      properties:
+        ticker:
+          type: string
+        dates:
+          type: array
+          items:
+            type: string
+        open:
+          type: array
+          items:
+            type: number
+        close:
+          type: array
+          items:
+            type: number
+        high:
+          type: array
+          items:
+            type: number
+        low:
+          type: array
+          items:
+            type: number
+        volume:
+          type: array
+          items:
+            type: number
+        movingAvg20:
+          type: array
+          items:
+            type: number
+        movingAvg50:
+          type: array
+          items:
+            type: number
+      required:
+        - ticker
+        - dates
+        - open
+        - close
+        - high
+        - low
+        - volume
+        - movingAvg20
+        - movingAvg50
+    ModelMetrics:
+      type: object
+      properties:
+        ticker:
+          type: string
+        mse:
+          type: number
+        rmse:
+          type: number
+        mae:
+          type: number
+        r2:
+          type: number
+        trainingLoss:
+          type: array
+          items:
+            type: number
+        validationLoss:
+          type: array
+          items:
+            type: number
+        epochs:
+          type: integer
+        trainingSamples:
+          type: integer
+        testSamples:
+          type: integer
+      required:
+        - ticker
+        - mse
+        - rmse
+        - mae
+        - r2
+        - trainingLoss
+        - validationLoss
+        - epochs
+        - trainingSamples
+        - testSamples
